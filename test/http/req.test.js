@@ -1,6 +1,6 @@
 const httpFactory = require('../../src/sharepoint/http/http-factory')
 
-const http = httpFactory('https://mysite.na.xom.com/personal/sa_jmulle3')
+const http = httpFactory('https://contoso.sharepoint.com/sites/xom-sharepoint-test')
 
 describe('testing...', () => {
   it('should get data', async (done) => {
