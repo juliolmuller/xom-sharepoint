@@ -1,6 +1,6 @@
-import type { AxiosTransformer } from 'axios'
+import type { AxiosResponseTransformer } from 'axios'
 
-function exposeDeepData(data: any): AxiosTransformer {
+function exposeDeepData(data: any): AxiosResponseTransformer {
   if (data?.d) {
     const { d } = data
 

@@ -2,11 +2,11 @@ import axios from 'axios'
 import parseDates from './parseDate'
 import exposeDeepData from './exposeDeepData'
 
-import type { AxiosTransformer } from 'axios'
+import type { AxiosResponseTransformer } from 'axios'
 
-const defaultTransformers = axios.defaults.transformResponse as AxiosTransformer[]
+const defaultTransformers = axios.defaults.transformResponse as AxiosResponseTransformer[]
 
-const responseTransformers: AxiosTransformer[] = [
+const responseTransformers: AxiosResponseTransformer[] = [
   ...defaultTransformers,
   exposeDeepData,
   parseDates,
