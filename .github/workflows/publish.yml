@@ -1,0 +1,50 @@
+name: Publish to NPM
+
+on:
+  release:
+    types:
+      - created
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  prepare-and-publish:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write # for NPM Trusted Publishing (OIDC)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org/
+
+      - run: npm ci
+
+      # Must run before the build, which embeds the package version in the bundles
+      - name: Set Package Version
+        id: version
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          echo "Validating tag: $TAG_NAME"
+
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(rc|alpha|beta)\.[0-9]+)?$ ]]; then
+            echo "❌ Invalid tag format. Expected: v<MAJOR>.<MINOR>.<PATCH>[-<rc|alpha|beta>.<N>] (e.g., v1.2.3, v1.2.3-rc.1)"
+            exit 1
+          fi
+
+          VERSION=${TAG_NAME#v}
+          DIST_TAG=${BASH_REMATCH[2]:-latest} # pre-releases must not become "latest"
+          echo "Setting package version to $VERSION (dist-tag: $DIST_TAG)"
+
+          npm version --no-git-tag-version --allow-same-version "$VERSION"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+
+      - run: npm run build
+
+      - run: npm publish --tag "$DIST_TAG"
+        env:
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
