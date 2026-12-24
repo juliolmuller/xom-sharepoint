@@ -1,10 +1,10 @@
 import axios from 'axios'
 
-import type { AxiosTransformer } from 'axios'
+import type { AxiosRequestTransformer } from 'axios'
 
-const defaultTransformers = axios.defaults.transformRequest as AxiosTransformer[]
+const defaultTransformers = axios.defaults.transformRequest as AxiosRequestTransformer[]
 
-const requestTransformers: AxiosTransformer[] = [
+const requestTransformers: AxiosRequestTransformer[] = [
   ...defaultTransformers,
 ]
 

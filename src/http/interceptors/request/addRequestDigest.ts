@@ -9,7 +9,7 @@ function addRequestDigest(httpInstance: XomApiClient): XomApiInterceptor<XomApiR
       if (digest !== false && method.match(/post/i)) {
         config.headers = {
           ...config.headers,
-          'X-RequestDigest': await httpInstance.defaults.requestDigest,
+          'X-RequestDigest': await httpInstance.defaults.requestDigest as string,
         }
       }
 

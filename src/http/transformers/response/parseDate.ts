@@ -1,4 +1,4 @@
-import type { AxiosTransformer } from 'axios'
+import type { AxiosResponseTransformer } from 'axios'
 
 function lookForDates(obj: Record<string, unknown>) {
   const SP_DATE_STR_LENGTH = 20
@@ -13,7 +13,7 @@ function lookForDates(obj: Record<string, unknown>) {
   })
 }
 
-function parseDates(data: any): AxiosTransformer {
+function parseDates(data: any): AxiosResponseTransformer {
   try {
     if (data instanceof Array) {
       data.forEach(lookForDates)

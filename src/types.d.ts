@@ -36,7 +36,7 @@ export declare interface XomApiResponse {
 }
 
 export declare interface XomApiClient extends Axios.AxiosInstance {
-  defaults: XomApiRequestConfig
+  defaults: Axios.AxiosDefaults & Pick<XomApiRequestConfig, 'requestDigest'>
   get<T = any, R = Axios.AxiosResponse<T>>(url: string, config?: XomApiRequestConfig): Promise<R>
   delete<T = any, R = Axios.AxiosResponse<T>>(url: string, config?: XomApiRequestConfig): Promise<R>
   post<T = any, R = Axios.AxiosResponse<T>>(url: string, data?: any, config?: XomApiRequestConfig): Promise<R>
