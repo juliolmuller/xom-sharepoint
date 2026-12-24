@@ -3,7 +3,7 @@ name: Publish to NPM
 on:
   release:
     types:
-      - created
+      - published # unlike `created`, also covers releases published from drafts
 
 env:
   NODE_VERSION: 24
@@ -28,16 +28,24 @@ jobs:
         id: version
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           echo "Validating tag: $TAG_NAME"
 
-          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(rc|alpha|beta)\.[0-9]+)?$ ]]; then
+          NUM='(0|[1-9][0-9]*)' # SemVer forbids leading zeros
+          if [[ ! "$TAG_NAME" =~ ^v$NUM\.$NUM\.$NUM(-(rc|alpha|beta)\.$NUM)?$ ]]; then
             echo "❌ Invalid tag format. Expected: v<MAJOR>.<MINOR>.<PATCH>[-<rc|alpha|beta>.<N>] (e.g., v1.2.3, v1.2.3-rc.1)"
             exit 1
           fi
 
           VERSION=${TAG_NAME#v}
-          DIST_TAG=${BASH_REMATCH[2]:-latest} # pre-releases must not become "latest"
+          DIST_TAG=${BASH_REMATCH[5]:-latest} # pre-releases must not become "latest"
+
+          if [[ "$IS_PRERELEASE" == "true" && "$DIST_TAG" == "latest" ]]; then
+            echo "❌ Release is marked as pre-release, but the tag has no pre-release suffix (e.g., v1.2.3-rc.1)"
+            exit 1
+          fi
+
           echo "Setting package version to $VERSION (dist-tag: $DIST_TAG)"
 
           npm version --no-git-tag-version --allow-same-version "$VERSION"
