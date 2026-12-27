@@ -1,8 +1,7 @@
-import { baseApiUri } from './common'
-import * as folders from './folders'
-import stringifyQuery from '../utils/stringifyQuery'
-
 import type { XomApiQueryString } from '../types'
+import stringifyQuery from '../utils/stringifyQuery'
+import { baseApiUri, sanitizeUploadFileName } from './common'
+import * as folders from './folders'
 
 /**
  * Return URI to get all lists metadata
@@ -57,7 +56,9 @@ export function itemAttachmentByName(listTitle: string, itemId: number, fileName
  * Return URI to handle upload of list items attachments
  */
 export function itemAttachmentsUpload(listTitle: string, itemId: number, fileName: string) {
-  return `${itemAttachments(listTitle, itemId)}/Add(filename='${fileName}')`
+  const name = sanitizeUploadFileName(fileName)
+
+  return `${itemAttachments(listTitle, itemId)}/Add(filename='${name}')`
 }
 
 /**
