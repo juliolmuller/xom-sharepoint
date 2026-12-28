@@ -1,7 +1,6 @@
-import { baseApiUri } from './common'
-import stringifyQuery from '../utils/stringifyQuery'
-
 import type { XomApiQueryString } from '../types'
+import stringifyQuery from '../utils/stringifyQuery'
+import { baseApiUri, sanitizeUploadFileName } from './common'
 
 /**
  * Return URI for all the libraries
@@ -35,7 +34,11 @@ export function filesInFolder(relativeUrl: string, query?: XomApiQueryString) {
  * Return URL to upload a file to a folder
  */
 export function newFileToFolder(relativeUrl: string, fileName: string, overwrite = true) {
-  return `${filesInFolder(relativeUrl)}/Add(overwrite=${overwrite},url='${fileName}')`
+  const name = sanitizeUploadFileName(fileName)
+  // A sanitized name may belong to a different file already in the folder.
+  const canOverwrite = overwrite && name === fileName
+
+  return `${filesInFolder(relativeUrl)}/Add(overwrite=${canOverwrite},url='${name}')`
 }
 
 /**
